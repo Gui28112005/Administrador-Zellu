@@ -1,0 +1,33 @@
+{
+  "name": "admin-zellu-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "backfill:admin-users": "node scripts/backfill-admin-users.mjs",
+    "build:admin-metrics": "node scripts/build-admin-metrics.mjs",
+    "sync": "node scripts/backfill-admin-users.mjs && node scripts/build-admin-metrics.mjs",
+    "push": "node scripts/process-push-queue.mjs",
+    "push:watch": "node scripts/watch-push-queue.mjs",
+    "push:all": "node scripts/send-all-notifications.mjs",
+    "push:all:watch": "node scripts/send-all-notifications.mjs --watch"
+  },
+  "dependencies": {
+    "firebase": "^10.12.5",
+    "firebase-admin": "^12.7.0",
+    "jspdf": "^4.2.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^0.102.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}

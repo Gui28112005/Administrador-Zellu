@@ -1,0 +1,8 @@
+.vercel
+.vercel.old*
+.env
+*.env.local
+service.json
+service*.json
+node_modules
+dist

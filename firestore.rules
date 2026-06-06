@@ -1,0 +1,122 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userEmail() {
+      return signedIn() && request.auth.token.email != null
+        ? request.auth.token.email.lower()
+        : "";
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isSeedAdmin() {
+      return userEmail() in [
+        "guilhermedevsistemas@gmail.com",
+        "hiasminlorrane8@gmail.com"
+      ];
+    }
+
+    function isAdminFromDb() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admin_settings/access)
+        && userEmail() in get(/databases/$(database)/documents/admin_settings/access).data.allowedEmails;
+    }
+
+    function isAdmin() {
+      return isSeedAdmin() || isAdminFromDb();
+    }
+
+    match /admin_settings/{docId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin() && docId == "access";
+    }
+
+    match /admin_push_notifications/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin() && docId == "current";
+    }
+
+    match /admin_overview/{docId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /admin_daily_metrics/{docId} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    match /admin_monthly_metrics/{docId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /admin_metrics/{docId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /admin_users/{uid} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid) || isAdmin();
+
+      match /controls/{docId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if isAdmin();
+      }
+    }
+
+    match /device_tokens/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if isOwner(uid);
+    }
+
+    match /admin_announcements/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /push_queue/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /guardian_alerts/{uid} {
+      allow read, write: if isOwner(uid);
+      match /events/{eventId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    match /frota_access/{uid} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid);
+    }
+
+    match /frota_viagens/{uid} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid);
+    }
+
+    match /client_accounts/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    match /users/{uid}/guardian_alerts/{docId} {
+      allow read, write: if isOwner(uid);
+      match /events/{eventId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
